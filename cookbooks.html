@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Cookbook Index</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#c1502e">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --card-bg: #ffffff;
+    --text: #2b2420;
+    --muted: #8a7f74;
+    --accent: #c1502e;
+    --border: #ece5db;
+    --shadow: 0 1px 2px rgba(43,36,32,0.06), 0 4px 16px rgba(43,36,32,0.06);
+    --star: #E4A93A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1c1815;
+      --card-bg: #262019;
+      --text: #f2ece3;
+      --muted: #a89a8a;
+      --accent: #e2764a;
+      --border: #38312a;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1c1815;
+    --card-bg: #262019;
+    --text: #f2ece3;
+    --muted: #a89a8a;
+    --accent: #e2764a;
+    --border: #38312a;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.3);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header, main { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 24px; }
+  main { padding-bottom: 60px; }
+  a { color: var(--accent); }
+  .back { display: inline-block; padding: 6px 0; font-size: 14px; text-decoration: none; }
+  h1 { font-size: 28px; margin: 10px 0 4px; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  #search, #book {
+    min-width: 0;
+    max-width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+  }
+  #search { flex: 1 1 240px; }
+  #search:focus, #book:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .count { color: var(--muted); font-size: 13px; margin: 16px 0 10px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .info { flex: 1; min-width: 0; overflow-wrap: break-word; }
+  .title { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .page { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .link { font-size: 13px; display: inline-block; margin-top: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="./">← Recipe Box</a>
+  <h1>Cookbook Index</h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="controls">
+    <input type="search" id="search" placeholder="Recipe or ingredients, e.g. lamb yoghurt" aria-label="Search cookbooks" autocomplete="off">
+    <select id="book" aria-label="Filter by book"></select>
+  </div>
+</header>
+<main>
+  <div class="count" id="count" aria-live="polite"></div>
+  <ul id="list"></ul>
+</main>
+<script>
+  // Generated from the master spreadsheet: don't edit the entries by hand.
+  const DATA = /*DATA*/[
+    {"t":"Braised eggs with leek and za'atar","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":6,"c":"Brunch","i":"eggs, leeks, za'atar","f":"Yotam Ottolenghi - Braised eggs with leek and za’atar.html"},
+    {"t":"Harissa and Manchego omelettes","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":7,"c":"Brunch","i":"cheese, eggs, harissa, omelettes"},
+    {"t":"Courgette and ciabatta frittata","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":9,"c":"Brunch","i":"bread, courgettes, eggs, frittata"},
+    {"t":"Portobello mushrooms with brioche and a poached egg","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":10,"c":"Brunch","i":"brioche, eggs, mushrooms"},
+    {"t":"Scrambled harissa tofu","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":13,"c":"Brunch","i":"harissa, tofu"},
+    {"t":"Avocado butter on toast (with tomato salsa)","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":14,"c":"Brunch","i":"avocados, bread, salsas, tomatoes"},
+    {"t":"Beetroot, caraway and goat's cheese bread","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":16,"c":"Brunch","i":"beetroot, bread, cheese"},
+    {"t":"Cornbread with Cheddar, feta and jalapeño","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":19,"c":"Brunch","i":"bread, cheese, chillies, cornbread"},
+    {"t":"Pea, za'atar and feta fritters","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":20,"c":"Brunch","i":"cheese, fritters, peas, za'atar"},
+    {"t":"Iranian herb fritters","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":22,"c":"Brunch","i":"fritters, herbs"},
+    {"t":"Chilled cucumber, cauliflower and ginger soup","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":26,"c":"Raw Veg","i":"cauliflower, cucumber, soups"},
+    {"t":"Beef tomato carpaccio (with spring onion and ginger salsa)","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":29,"c":"Raw Veg","i":"salsas, spring onions, tomatoes"},
+    {"t":"Tomato and cucumber raita","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":30,"c":"Raw Veg","i":"cucumber, raita, tomatoes, yoghurt"},
+    {"t":"Courgette, thyme and walnut salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":31,"c":"Raw Veg","i":"courgettes, salads"},
+    {"t":"Tomato and bread salad with anchovies and capers","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":33,"c":"Raw Veg","i":"bread, salads, tomatoes"},
+    {"t":"Tomatoes with sumac onions and pine nuts","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":34,"c":"Raw Veg","i":"salads, tomatoes"},
+    {"t":"Chopped salad with tahini and za'atar","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":36,"c":"Raw Veg","i":"salads, tahini, za'atar"},
+    {"t":"Gem lettuce with fridge-raid dressing","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":37,"c":"Raw Veg","i":"lettuce, salads"},
+    {"t":"Cucumber and lamb's lettuce salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":38,"c":"Raw Veg","i":"cucumber, lamb's lettuce, salads"},
+    {"t":"Watermelon, green apple and lime salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":40,"c":"Raw Veg","i":"apples, salads, watermelon"},
+    {"t":"5-spice peach and raspberry salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":41,"c":"Raw Veg","i":"peaches, raspberries, salads","f":"Yotam Ottolenghi - 5-spice peach and raspberry salad.html"},
+    {"t":"Burrata with chargrilled grapes and basil","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":43,"c":"Raw Veg","i":"cheese, grapes"},
+    {"t":"Cauliflower 'tabbouleh'","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":46,"c":"Raw Veg","i":"cauliflower, salads"},
+    {"t":"Spring onion and herb salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":47,"c":"Raw Veg","i":"herbs, salads, spring onions"},
+    {"t":"Curried lentil, tomato and coconut soup","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":52,"c":"Cooked Veg","i":"coconut milk, curry, lentils, soups, tomatoes"},
+    {"t":"Courgette, pea and basil soup","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":53,"c":"Cooked Veg","i":"courgettes, peas, soups"},
+    {"t":"Pumpkin, saffron and orange soup","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":54,"c":"Cooked Veg","i":"pumpkin, soups"},
+    {"t":"Steamed courgettes with garlic and oregano","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":56,"c":"Cooked Veg","i":"courgettes"},
+    {"t":"Crushed courgettes","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":57,"c":"Cooked Veg","i":"courgettes"},
+    {"t":"Stuffed courgettes with pine nut salsa","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":60,"c":"Cooked Veg","i":"courgettes, pine nut salsa, salsas"},
+    {"t":"Herby courgettes and peas with semolina porridge","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":63,"c":"Cooked Veg","i":"courgettes, herbs, peas, porridge, semolina"},
+    {"t":"Roasted aubergine with anchovies","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":64,"c":"Cooked Veg","i":"anchovies, aubergines"},
+    {"t":"Roasted aubergine with curried yoghurt","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":66,"c":"Cooked Veg","i":"aubergines, curry, yoghurt"},
+    {"t":"Grilled beef tomatoes with chilli, garlic and ginger","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":68,"c":"Cooked Veg","i":"chillies, tomatoes"},
+    {"t":"Hot charred cherry tomatoes with cold yoghurt","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":70,"c":"Cooked Veg","i":"tomatoes, yoghurt"},
+    {"t":"Tomato, chard and spinach with toasted almonds","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":72,"c":"Cooked Veg","i":"chard, spinach, tomatoes"},
+    {"t":"Fried broccoli and kale with garlic, cumin and lime","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":75,"c":"Cooked Veg","i":"broccoli, kale"},
+    {"t":"Tenderstem broccoli with soy sauce, garlic and peanuts","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":76,"c":"Cooked Veg","i":"broccoli"},
+    {"t":"Roast cabbage with tarragon and pecorino","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":80,"c":"Cooked Veg","i":"cabbage, cheese"},
+    {"t":"Mustard-marinated kale with asparagus","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":81,"c":"Cooked Veg","i":"asparagus, kale"},
+    {"t":"Roasted asparagus with almonds, capers and dill","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":82,"c":"Cooked Veg","i":"asparagus"},
+    {"t":"Cavolo nero with chorizo","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":85,"c":"Cooked Veg","i":"cavolo nero, chorizo"},
+    {"t":"Quick okra with sweet and sour dressing","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":86,"c":"Cooked Veg","i":"okra"},
+    {"t":"Garry's stir-fried cabbage","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":87,"c":"Cooked Veg","i":"cabbage"},
+    {"t":"Cauliflower, pomegranate and pistachio salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":91,"c":"Cooked Veg","i":"cauliflower, pistachios, pomegranate, salads"},
+    {"t":"Mustardy cauliflower cheese","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":92,"c":"Cooked Veg","i":"cauliflower, cheese"},
+    {"t":"Roasted whole cauliflower (with green tahini sauce)","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":94,"c":"Cooked Veg","i":"cauliflower, tahini"},
+    {"t":"Curried egg and cauliflower salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":98,"c":"Cooked Veg","i":"cauliflower, curry, eggs, salads"},
+    {"t":"Chickpeas and Swiss chard with yoghurt","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":100,"c":"Cooked Veg","i":"chickpeas, Swiss chard"},
+    {"t":"Slow-cooked runner beans in tomato sauce","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":101,"c":"Cooked Veg","i":"runner beans, tomatoes"},
+    {"t":"Tofu and French beans with chraimeh sauce","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":104,"c":"Cooked Veg","i":"chraimeh sauce, French beans, tofu"},
+    {"t":"Avocado and broad bean mash","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":106,"c":"Cooked Veg","i":"avocados, broad beans"},
+    {"t":"Butterbean mash with muhammara","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":107,"c":"Cooked Veg","i":"butterbeans, muhammara, peppers"},
+    {"t":"Two bean and two lime salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":111,"c":"Cooked Veg","i":"edamame, French beans, salads"},
+    {"t":"Mushrooms and chestnuts with za'atar","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":112,"c":"Cooked Veg","i":"chestnuts, mushrooms, za'atar"},
+    {"t":"Brussels sprouts with burnt butter and black garlic","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":113,"c":"Cooked Veg","i":"Brussels sprouts"},
+    {"t":"Roasted baby carrots with harissa and pomegranate","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":116,"c":"Cooked Veg","i":"carrots, harissa, pomegranate"},
+    {"t":"Carrot salad with yoghurt and cinnamon","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":118,"c":"Cooked Veg","i":"carrots, salads"},
+    {"t":"Roasted butternut squash with lentils and Dolcelatte","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":119,"c":"Cooked Veg","i":"butternut squash, cheese, lentils"},
+    {"t":"Butternut squash with sweetcorn salsa, feta and pumpkin seeds","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":122,"c":"Cooked Veg","i":"butternut squash, cheese, salsas, sweetcorn"},
+    {"t":"Roasted beetroot with yoghurt and preserved lemon","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":125,"c":"Cooked Veg","i":"beetroot, yoghurt"},
+    {"t":"Whole-roasted celeriac","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":128,"c":"Cooked Veg","i":"celeriac"},
+    {"t":"Aromatic olive oil mash","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":130,"c":"Cooked Veg","i":"potatoes"},
+    {"t":"Sweet potato mash with lime salsa","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":131,"c":"Cooked Veg","i":"salsas, sweet potatoes"},
+    {"t":"Spinach and Gorgonzola-stuffed jacket potatoes","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":134,"c":"Cooked Veg","i":"cheese, potatoes, spinach"},
+    {"t":"Jacket potatoes with egg and tonnato sauce","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":136,"c":"Cooked Veg","i":"eggs, potatoes, tonnato sauce, tuna"},
+    {"t":"Oven chips with oregano and feta","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":138,"c":"Cooked Veg","i":"cheese, potatoes","f":"Yotam Ottolenghi - Oven chips with oregano and feta.html"},
+    {"t":"Shallow-fried potatoes with rosemary and sumac","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":139,"c":"Cooked Veg","i":"potatoes"},
+    {"t":"Harissa and confit garlic roast potatoes","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":142,"c":"Cooked Veg","i":"harissa, potatoes"},
+    {"t":"Sweet potato chips","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":145,"c":"Cooked Veg","i":"chips, sweet potatoes"},
+    {"t":"Harissa-baked potato skins and crispy lettuce salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":146,"c":"Cooked Veg","i":"harissa, lettuce, potatoes, salads"},
+    {"t":"New potatoes with peas and coriander","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":147,"c":"Cooked Veg","i":"peas, potatoes"},
+    {"t":"Pizza bianco","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":150,"c":"Cooked Veg","i":"anchovies, pizza bianco, potatoes"},
+    {"t":"Buckwheat and French bean salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":157,"c":"Rice, Grains and Pulses","i":"buckwheat, French beans, salads"},
+    {"t":"Couscous, cherry tomato and herb salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":158,"c":"Rice, Grains and Pulses","i":"couscous, salads, tomatoes"},
+    {"t":"Puy lentil and aubergine stew","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":159,"c":"Rice, Grains and Pulses","i":"aubergines, lentils, stews"},
+    {"t":"Bulgur with tomato, aubergine and lemon yoghurt","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":162,"c":"Rice, Grains and Pulses","i":"aubergines, bulgur wheat, tomatoes, yoghurt"},
+    {"t":"Bulgur with mushrooms and feta","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":164,"c":"Rice, Grains and Pulses","i":"bulgur wheat, cheese, mushrooms"},
+    {"t":"Puy lentils with aubergine, tomatoes and yoghurt","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":166,"c":"Rice, Grains and Pulses","i":"aubergines, lentils, tomatoes"},
+    {"t":"Brown rice with caramelised onions and black garlic","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":168,"c":"Rice, Grains and Pulses","i":"rice"},
+    {"t":"Baked mint rice with pomegranate and olive salsa","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":171,"c":"Rice, Grains and Pulses","i":"olives, pomegranate, rice, salsas"},
+    {"t":"Thai sticky rice with crispy ginger, chilli and peanuts","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":173,"c":"Rice, Grains and Pulses","i":"rice, Thai sticky rice"},
+    {"t":"Baked rice with confit tomatoes and garlic","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":174,"c":"Rice, Grains and Pulses","i":"rice, tomatoes"},
+    {"t":"Rice noodle salad with cucumber and poppy seeds","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":178,"c":"Noodles and Pasta","i":"cucumber, noodles, salads"},
+    {"t":"Soba noodles with lime, cardamom and avocado","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":181,"c":"Noodles and Pasta","i":"avocados, noodles"},
+    {"t":"Seaweed spaghetti and sesame salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":183,"c":"Noodles and Pasta","i":"salads, seaweed"},
+    {"t":"Pasta alla Norma","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":184,"c":"Noodles and Pasta","i":"pasta, aubergines, tomatoes"},
+    {"t":"Fettuccine with spiced cherry tomato sauce","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":187,"c":"Noodles and Pasta","i":"pasta, tomatoes"},
+    {"t":"Pappardelle with rose harissa, black olives and capers","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":188,"c":"Noodles and Pasta","i":"pasta, harissa, olives"},
+    {"t":"Gigli with chickpeas and za'atar","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":191,"c":"Noodles and Pasta","i":"pasta, chickpeas, za'atar"},
+    {"t":"Orzo with prawns, tomato and marinated feta","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":193,"c":"Noodles and Pasta","i":"pasta, cheese, prawns, tomatoes"},
+    {"t":"Pasta with pecorino and pistachios","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":194,"c":"Noodles and Pasta","i":"pasta, cheese, pistachios"},
+    {"t":"Anchovy and samphire spaghetti","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":197,"c":"Noodles and Pasta","i":"pasta, anchovies, samphire"},
+    {"t":"Gnocchi alla Romana","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":198,"c":"Noodles and Pasta","i":"cheese, gnocchi"},
+    {"t":"Lamb and feta meatballs","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":204,"c":"Meat","i":"cheese, lamb, meatballs","f":"Yotam Ottolenghi - Lamb and feta meatballs.html"},
+    {"t":"Beef sirloin and basil salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":205,"c":"Meat","i":"beef, salads","f":"Yotam Ottolenghi - Beef sirloin and basil salad.html"},
+    {"t":"Lamb siniyah","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":206,"c":"Meat","i":"lamb, siniyah, tahini"},
+    {"t":"Grilled lamb fillet with almonds","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":208,"c":"Meat","i":"almonds, lamb"},
+    {"t":"Lamb bake with tahini sauce and tomatoes","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":212,"c":"Meat","i":"lamb, tahini, tomatoes"},
+    {"t":"Lamb arayes with tahini and sumac","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":214,"c":"Meat","i":"lamb, tahini"},
+    {"t":"Slow-cooked lamb shoulder","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":215,"c":"Meat","i":"lamb"},
+    {"t":"Lamb and pistachio patties (with sumac yoghurt sauce)","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":217,"c":"Meat","i":"lamb, patties, pistachios, yoghurt","f":"Yotam Ottolenghi - Lamb and pistachio patties with sumac yoghurt sauce.html"},
+    {"t":"Spiced \"shepherd's pie\" with butterbean crust","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":218,"c":"Meat","i":"butterbeans, lamb"},
+    {"t":"Arnold's roast chicken","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":219,"c":"Meat","i":"chicken"},
+    {"t":"Beef meatballs with lemon and celeriac","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":220,"c":"Meat","i":"beef, celeriac, meatballs"},
+    {"t":"Ricotta and oregano meatballs","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":221,"c":"Meat","i":"beef, meatballs, ricotta","f":"Yotam Ottolenghi - Ricotta and oregano meatballs.html"},
+    {"t":"Harissa beef sirloin with pepper and lemon sauce","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":224,"c":"Meat","i":"beef, harissa"},
+    {"t":"Spring roast chicken","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":227,"c":"Meat","i":"chicken"},
+    {"t":"Chicken Marbella","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":229,"c":"Meat","i":"chicken","f":"Yotam Ottolenghi - Chicken Marbella.html"},
+    {"t":"Chicken with miso, ginger and lime","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":230,"c":"Meat","i":"chicken"},
+    {"t":"Pork with ginger, spring onion and aubergine","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":231,"c":"Meat","i":"aubergines, pork"},
+    {"t":"Seeded chicken schnitzel","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":235,"c":"Meat","i":"chicken, schnitzels"},
+    {"t":"Slow-cooked chicken with a crisp corn crust","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":236,"c":"Meat","i":"chicken"},
+    {"t":"Trout tartare with burnt butter and pistachios","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":243,"c":"Fish","i":"fish, tartare, trout"},
+    {"t":"Mackerel with pistachio and cardamom salsa","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":244,"c":"Fish","i":"fish, mackerel, pistachios, salsas"},
+    {"t":"Bridget Jones's pan-fried salmon (with pine nut salsa)","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":246,"c":"Fish","i":"fish, pine nut salsa, salmon, salsas"},
+    {"t":"Roasted trout with tomato, orange and barberry salsa","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":248,"c":"Fish","i":"fish, barberries, salsas, tomatoes, trout"},
+    {"t":"Chilli fish with tahini","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":250,"c":"Fish","i":"fish, chillies, tahini"},
+    {"t":"Coconut-crusted fish fingers","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":252,"c":"Fish","i":"fish, coconut"},
+    {"t":"Fishcake tacos with mango","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":254,"c":"Fish","i":"fish, mango, tacos"},
+    {"t":"Smoked fish and parsnip cakes","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":257,"c":"Fish","i":"fish, parsnips"},
+    {"t":"Charred prawn, sweetcorn and tomato salad","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":258,"c":"Fish","i":"fish, prawns, salads, sweetcorn, tomatoes"},
+    {"t":"Squid and red pepper stew","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":259,"c":"Fish","i":"fish, peppers, squid, stews"},
+    {"t":"Whole roasted sea bass with soy and ginger","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":260,"c":"Fish","i":"fish, sea bass"},
+    {"t":"Rose harissa chickpeas with flaked cod","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":262,"c":"Fish","i":"fish, chickpeas, cod, harissa"},
+    {"t":"Prawn and corn fritters","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":263,"c":"Fish","i":"fish, fritters, prawns, sweetcorn"},
+    {"t":"Sweet and salty cheesecake with cherries","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":268,"c":"Pudding","i":"cheesecake"},
+    {"t":"Vanilla custard with roasted strawberries and rhubarb","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":271,"c":"Pudding","i":"custard, rhubarb, strawberries, vanilla custard"},
+    {"t":"Sumac-roasted strawberries with yoghurt cream","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":272,"c":"Pudding","i":"strawberries, yoghurt"},
+    {"t":"Plum, blackberry and bay friand bake","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":274,"c":"Pudding","i":"blackberries, plum"},
+    {"t":"Blueberry, almond and lemon cake","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":276,"c":"Pudding","i":"almonds, cakes"},
+    {"t":"Fig and thyme clafoutis","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":278,"c":"Pudding","i":"clafoutis, fig"},
+    {"t":"Honey and yoghurt set cheesecake","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":280,"c":"Pudding","i":"cheesecake, yoghurt"},
+    {"t":"Hazelnut, peach and raspberry cake","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":283,"c":"Pudding","i":"cakes, hazelnuts, peaches, raspberries"},
+    {"t":"Spiced apple cake","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":285,"c":"Pudding","i":"apples, cakes"},
+    {"t":"Nutella, sesame and hazelnut rolls","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":286,"c":"Pudding","i":"bread, chocolate, hazelnuts, Nutella, rolls"},
+    {"t":"Mint and pistachio chocolate fridge cake","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":288,"c":"Pudding","i":"chocolate, fridge cake, pistachios"},
+    {"t":"Brunsli chocolate cookies","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":290,"c":"Pudding","i":"chocolate, cookies"},
+    {"t":"No-churn raspberry ice cream","b":"Ottolenghi Simple","a":"Yotam Ottolenghi","p":292,"c":"Pudding","i":"ice cream, raspberries"},
+    {"t":"Aguachile dressing","b":"Mexican Soul","a":"Santiago Lastra","p":57,"c":"","i":"aguachile, chillies, cucumber, dressings"},
+    {"t":"Sea bass tiradito","b":"Mexican Soul","a":"Santiago Lastra","p":57,"c":"","i":"fish, sea bass"},
+    {"t":"Queen clam ceviche","b":"Mexican Soul","a":"Santiago Lastra","p":58,"c":"","i":"avocados, ceviche, clams, mango, tomatoes"},
+    {"t":"Raw salsa verde","b":"Mexican Soul","a":"Santiago Lastra","p":60,"c":"","i":"chillies, coriander, salsas, tomatillos"},
+    {"t":"Xnipec","b":"Mexican Soul","a":"Santiago Lastra","p":63,"c":"","i":"limes, onions"},
+    {"t":"Achiote marinade","b":"Mexican Soul","a":"Santiago Lastra","p":64,"c":"","i":"achiote, limes, marinades, oranges"},
+    {"t":"Salsa macha","b":"Mexican Soul","a":"Santiago Lastra","p":73,"c":"","i":"chillies, peanuts, salsas"},
+    {"t":"Salsa roja","b":"Mexican Soul","a":"Santiago Lastra","p":74,"c":"","i":"chillies, salsas, tomatoes"},
+    {"t":"Adobo","b":"Mexican Soul","a":"Santiago Lastra","p":76,"c":"","i":"adobo, chillies, marinades, tomatoes"},
+    {"t":"Cooked salsa verde with avocado","b":"Mexican Soul","a":"Santiago Lastra","p":79,"c":"","i":"avocados, chillies, coriander, salsas, tomatillos"},
+    {"t":"Habanero salsa","b":"Mexican Soul","a":"Santiago Lastra","p":80,"c":"","i":"chillies, limes, salsas"},
+    {"t":"Atole","b":"Mexican Soul","a":"Santiago Lastra","p":89,"c":"","i":"corn masa, drinks, guava"},
+    {"t":"Baked plantain with piloncillo","b":"Mexican Soul","a":"Santiago Lastra","p":90,"c":"","i":"banana leaves, plantains, sour cream"},
+    {"t":"Fig nicuatole","b":"Mexican Soul","a":"Santiago Lastra","p":92,"c":"","i":"corn masa, figs"},
+    {"t":"Obleas with condensed milk cajeta","b":"Mexican Soul","a":"Santiago Lastra","p":95,"c":"","i":"cajeta, cheese, condensed milk, evaporated milk"},
+    {"t":"Mango salsa","b":"Mexican Soul","a":"Santiago Lastra","p":96,"c":"","i":"chillies, limes, mango, salsas"},
+    {"t":"Carnitas","b":"Mexican Soul","a":"Santiago Lastra","p":103,"c":"","i":"evaporated milk, garlic, lemons, pork, tortillas"},
+    {"t":"Refried beans","b":"Mexican Soul","a":"Santiago Lastra","p":104,"c":"","i":"beans, black beans, garlic"},
+    {"t":"Tamales Oaxaqueno","b":"Mexican Soul","a":"Santiago Lastra","p":106,"c":"","i":"banana leaves, chicken, corn masa, tamales"},
+    {"t":"Guacamole","b":"Mexican Soul","a":"Santiago Lastra","p":109,"c":"","i":"avocados, chillies, guacamole, limes, tomatoes"},
+    {"t":"Quesadilla al comal","b":"Mexican Soul","a":"Santiago Lastra","p":110,"c":"","i":"cheese, crème fraîche, quesadillas, tortillas"},
+    {"t":"Salsa borracha","b":"Mexican Soul","a":"Santiago Lastra","p":117,"c":"","i":"cactus, chillies, salsas, tomatoes"},
+    {"t":"Chipotle in adobo","b":"Mexican Soul","a":"Santiago Lastra","p":118,"c":"","i":"adobo, chillies, chipotle, marinades, tomatoes"},
+    {"t":"Mextlapique","b":"Mexican Soul","a":"Santiago Lastra","p":121,"c":"","i":"corn husks, fish, jalapeños, sea bass, tomatoes"},
+    {"t":"Mole negro","b":"Mexican Soul","a":"Santiago Lastra","p":122,"c":"","i":"chillies, chocolate, mole, sesame"},
+    {"t":"Carne adobada","b":"Mexican Soul","a":"Santiago Lastra","p":124,"c":"","i":"adobo, avocados, beans, beef, cactus, cheese, purslane, spring onions, tortillas"},
+    {"t":"Corn masa dough","b":"Mexican Soul","a":"Santiago Lastra","p":133,"c":"","i":"corn masa"},
+    {"t":"Refried bean tetelas","b":"Mexican Soul","a":"Santiago Lastra","p":136,"c":"","i":"beans, corn masa, potatoes"},
+    {"t":"Salbutes","b":"Mexican Soul","a":"Santiago Lastra","p":136,"c":"","i":"corn masa"},
+    {"t":"Flour tortillas","b":"Mexican Soul","a":"Santiago Lastra","p":138,"c":"","i":"tortillas"},
+    {"t":"Potato masa tortillas","b":"Mexican Soul","a":"Santiago Lastra","p":146,"c":"","i":"potatoes, tortillas"},
+    {"t":"Beetroot tostada","b":"Mexican Soul","a":"Santiago Lastra","p":151,"c":"","i":"beetroot, burrata, cheese, herbs, mole, poppadoms, sesame, tostadas"},
+    {"t":"Cavolo nero sopes","b":"Mexican Soul","a":"Santiago Lastra","p":152,"c":"","i":"cavolo nero, peppers, potatoes"},
+    {"t":"Wild garlic poppadom quesadilla","b":"Mexican Soul","a":"Santiago Lastra","p":154,"c":"","i":"cheese, crème fraîche, halloumi, poppadoms, quesadillas, salsas, wild garlic"},
+    {"t":"Mushroom costra","b":"Mexican Soul","a":"Santiago Lastra","p":157,"c":"","i":"cheese, chervil, mushrooms, tortillas"},
+    {"t":"Potato rajas tamales","b":"Mexican Soul","a":"Santiago Lastra","p":158,"c":"","i":"cheese, crème fraîche, halloumi, peppers, potatoes, tamales, tomatoes"},
+    {"t":"Kohlrabi Mextlapique, spinach & cashew mole","b":"Mexican Soul","a":"Santiago Lastra","p":160,"c":"","i":"cashew mole, corn husks, kohlrabi, mole, spinach, tomatoes"},
+    {"t":"Butternut squash aguachile","b":"Mexican Soul","a":"Santiago Lastra","p":162,"c":"","i":"aguachile, butternut squash, chillies, dressings, oranges"},
+    {"t":"Tomato & cherry aguachile","b":"Mexican Soul","a":"Santiago Lastra","p":165,"c":"","i":"aguachile, cherries, dressings, sesame, tomatoes"},
+    {"t":"Asparagus pipian","b":"Mexican Soul","a":"Santiago Lastra","p":166,"c":"","i":"asparagus, broccoli, cheese, pumpkin seeds"},
+    {"t":"Potato & cauliflower 'chorizo' tortitas","b":"Mexican Soul","a":"Santiago Lastra","p":168,"c":"","i":"cashew mole, cauliflower, chorizo, eggs, mole, potatoes"},
+    {"t":"Mushroom al pastor (with pickled mushrooms)","b":"Mexican Soul","a":"Santiago Lastra","p":170,"c":"","i":"achiote, cabbage, mushrooms, tacos"},
+    {"t":"Trout tostadas","b":"Mexican Soul","a":"Santiago Lastra","p":175,"c":"","i":"fish, guacamole, poppadoms, tostadas, trout, xnipec"},
+    {"t":"Mussel molletes (with pico de gallo)","b":"Mexican Soul","a":"Santiago Lastra","p":176,"c":"","i":"beans, bread, cheese, jalapeños, mussels, seafood, tomatoes, wine"},
+    {"t":"Cured sea bass & rhubarb ceviche","b":"Mexican Soul","a":"Santiago Lastra","p":178,"c":"","i":"cashew mole, ceviche, chillies, cucumber, fish, mole, rhubarb, sea bass"},
+    {"t":"Tuna & tomato crudo","b":"Mexican Soul","a":"Santiago Lastra","p":181,"c":"","i":"fish, lemons, sesame, tomatoes, tuna, watercress"},
+    {"t":"Prawn cocktail (with salsa coctelera)","b":"Mexican Soul","a":"Santiago Lastra","p":182,"c":"","i":"guacamole, jalapeños, lemons, prawns, salsas, seafood"},
+    {"t":"Cod empanadas","b":"Mexican Soul","a":"Santiago Lastra","p":184,"c":"","i":"cabbage, chillies, cod, crème fraîche, empanadas, fish, green mole, mole, peppers, tomatoes"},
+    {"t":"Crab burritos (with chipotle cream)","b":"Mexican Soul","a":"Santiago Lastra","p":186,"c":"","i":"beans, burritos, chipotle, crab, guacamole, kohlrabi, limes, seafood, tortillas"},
+    {"t":"Prawns à la diabla","b":"Mexican Soul","a":"Santiago Lastra","p":188,"c":"","i":"courgettes, potatoes, prawns, seafood, watercress"},
+    {"t":"Mackerel à la Veracruzana","b":"Mexican Soul","a":"Santiago Lastra","p":191,"c":"","i":"chillies, fish, mackerel, olives, peppers, tomatoes"},
+    {"t":"Plaice encacahuatado","b":"Mexican Soul","a":"Santiago Lastra","p":193,"c":"","i":"cabbage, cashew mole, fish, mole, plaice"},
+    {"t":"Progreso-style sea bream","b":"Mexican Soul","a":"Santiago Lastra","p":194,"c":"","i":"fish, sea bream, xnipec"},
+    {"t":"Cod head carnitas","b":"Mexican Soul","a":"Santiago Lastra","p":196,"c":"","i":"brioche, chillies, cod, fish"},
+    {"t":"Tinga tostadas","b":"Mexican Soul","a":"Santiago Lastra","p":201,"c":"","i":"beans, cheese, chicken, halloumi, poppadoms, tomatoes, tostadas"},
+    {"t":"Cachanilla","b":"Mexican Soul","a":"Santiago Lastra","p":202,"c":"","i":"beef, ceviche"},
+    {"t":"Choriqueso","b":"Mexican Soul","a":"Santiago Lastra","p":204,"c":"","i":"cheese, chorizo, tortillas"},
+    {"t":"Torta ahogada","b":"Mexican Soul","a":"Santiago Lastra","p":206,"c":"","i":"bread, cabbage, pork, sandwiches, tomatoes, xnipec"},
+    {"t":"Lamb birria","b":"Mexican Soul","a":"Santiago Lastra","p":208,"c":"","i":"adobo, birria, cabbage, chipotle, garlic, lamb, tomatoes"},
+    {"t":"Birria consomé","b":"Mexican Soul","a":"Santiago Lastra","p":210,"c":"","i":"birria, chervil"},
+    {"t":"Quesabirria","b":"Mexican Soul","a":"Santiago Lastra","p":212,"c":"","i":"birria, cheese, lamb, tortillas"},
+    {"t":"Short rib salpicon","b":"Mexican Soul","a":"Santiago Lastra","p":215,"c":"","i":"beef, bread, garlic, tomatoes, wine"},
+    {"t":"Ox tongue divorciada","b":"Mexican Soul","a":"Santiago Lastra","p":216,"c":"","i":"ox tongue"},
+    {"t":"Albóndigas","b":"Mexican Soul","a":"Santiago Lastra","p":218,"c":"","i":"beef, eggs, meatballs, tomatoes"},
+    {"t":"Milanesa","b":"Mexican Soul","a":"Santiago Lastra","p":220,"c":"","i":"breadcrumbs, chicken"},
+    {"t":"Cochinita salbutes","b":"Mexican Soul","a":"Santiago Lastra","p":222,"c":"","i":"achiote, cabbage, guacamole, lemons, oranges, pork, xnipec"},
+    {"t":"Oxtail with green mole","b":"Mexican Soul","a":"Santiago Lastra","p":224,"c":"","i":"chillies, gooseberries, green mole, mole, oxtail, pistachios"},
+    {"t":"Granny Smith & gooseberry salsa","b":"Mexican Soul","a":"Santiago Lastra","p":229,"c":"","i":"apples, chillies, gooseberries, salsas"},
+    {"t":"Sesame macha","b":"Mexican Soul","a":"Santiago Lastra","p":230,"c":"","i":"chillies, sesame"},
+    {"t":"Pink mole","b":"Mexican Soul","a":"Santiago Lastra","p":232,"c":"","i":"beetroot, mole"},
+    {"t":"Pipian","b":"Mexican Soul","a":"Santiago Lastra","p":234,"c":"","i":"fennel, gooseberries, pumpkin seeds"},
+    {"t":"Cashew mole","b":"Mexican Soul","a":"Santiago Lastra","p":237,"c":"","i":"cashew mole, mole"},
+    {"t":"Pistachio guacamole (with pitta totopos)","b":"Mexican Soul","a":"Santiago Lastra","p":238,"c":"","i":"gooseberries, guacamole, pistachios, pitta, tomatillos, tomatoes"},
+    {"t":"Achiote","b":"Mexican Soul","a":"Santiago Lastra","p":241,"c":"","i":"achiote"},
+    {"t":"Tomato caldillo","b":"Mexican Soul","a":"Santiago Lastra","p":242,"c":"","i":"chillies, chipotle, tomatoes"},
+    {"t":"Salsa diabla","b":"Mexican Soul","a":"Santiago Lastra","p":244,"c":"","i":"garlic, onions, oranges, prawns, salsas, tomatoes"},
+    {"t":"Roasted vegetables","b":"Mexican Soul","a":"Santiago Lastra","p":245,"c":"","i":"garlic, tomatoes, vegetables"},
+    {"t":"Red Mexican rice","b":"Mexican Soul","a":"Santiago Lastra","p":246,"c":"","i":"peas, rice, tomatoes"},
+    {"t":"White Mexican rice","b":"Mexican Soul","a":"Santiago Lastra","p":249,"c":"","i":"peas, rice"},
+    {"t":"Arroz con leche with rhubarb & rompope","b":"Mexican Soul","a":"Santiago Lastra","p":253,"c":"","i":"milk, rhubarb, rice"},
+    {"t":"Camotes","b":"Mexican Soul","a":"Santiago Lastra","p":254,"c":"","i":"coffee, cream, sweet potatoes"},
+    {"t":"Buñuelos","b":"Mexican Soul","a":"Santiago Lastra","p":256,"c":"","i":"cinnamon, Cointreau, oranges"},
+    {"t":"Apple & elderflower nicuatole pastries","b":"Mexican Soul","a":"Santiago Lastra","p":258,"c":"","i":"apples, elderflower, pastries, puff pastry"},
+    {"t":"Flan Napolitano","b":"Mexican Soul","a":"Santiago Lastra","p":261,"c":"","i":"condensed milk, cream cheese, eggs, evaporated milk"},
+    {"t":"Chocolate tamales with chocolate mezcal cream","b":"Mexican Soul","a":"Santiago Lastra","p":262,"c":"","i":"chocolate, cream, milk, semolina, tamales"},
+    {"t":"Sangría de cava","b":"Spanish Made Easy","a":"Omar Allibhoy","p":12,"c":"Nibbles","i":"cava, Cointreau, drinks, oranges, pears, strawberries"},
+    {"t":"Buñuelos de bacalao (salt cod fritters)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":14,"c":"Nibbles","i":"alioli, cod, potatoes, romesco sauce, salt cod"},
+    {"t":"Buñuelos de queso (cheese fritters)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":16,"c":"Nibbles","i":"cheese"},
+    {"t":"Empanadillas de queso y espinaca (pastry parcels filled with spinach, raisins and goat cheese)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":17,"c":"Nibbles","i":"cheese, cream, goat cheese, pastry, raisins, spinach"},
+    {"t":"Champiñones gratinados (mushroom gratin with ham mayonnaise)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":18,"c":"Nibbles","i":"ham, mayonnaise, mushrooms"},
+    {"t":"Tosta de higos con jamón (pan-fried figs, serrano ham, cream cheese and walnuts on toast)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":20,"c":"Nibbles","i":"bread, cheese, cream cheese, figs, ham, melon, nuts, walnuts"},
+    {"t":"Anchoas saladas con vinagre y pimentón (salted anchovies with paprika and vinegar)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":22,"c":"Nibbles","i":"anchovies, paprika (pimentón), sardines, vinegar"},
+    {"t":"Banderillas (skewered pickles)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":24,"c":"Nibbles","i":"anchovies, chillies, gherkins, olives, onions, peppers"},
+    {"t":"Patatas bravas (fried potatoes with spicy tomato sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":26,"c":"Nibbles","i":"potatoes, tomatoes"},
+    {"t":"Alioli (and canapés)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":27,"c":"Nibbles","i":"alioli, canapés, cheese, cockles, garlic, mayonnaise, mussels"},
+    {"t":"Almussafes (chorizo pâté and cheese sandwich)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":28,"c":"Nibbles","i":"bread, cheese, chorizo, honey, sandwiches, sausages, sobrasada"},
+    {"t":"Pepito de ternera (beef sandwich)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":28,"c":"Nibbles","i":"beef, bread, sandwiches"},
+    {"t":"Bocadillo de calamares (deep-fried squid sandwich)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":29,"c":"Nibbles","i":"bread, mayonnaise, sandwiches, squid"},
+    {"t":"Media luna de atún y alioli (tuna and alioli sandwich with piquillo peppers)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":29,"c":"Nibbles","i":"alioli, asparagus, bread, lettuce, mayonnaise, peppers, sandwiches, tuna"},
+    {"t":"Coca de requena (meat focaccia)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":32,"c":"Nibbles","i":"bacon, black pudding, carrots, chorizo, pancetta, paprika (pimentón), peppers, potatoes, sausages, tomatoes"},
+    {"t":"Cordero al chilindrón (slow-cooked lamb and pepper stew)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":36,"c":"Meat & Game","i":"carrots, lamb, stews"},
+    {"t":"Chuletitas de cordero marinadas (Moorish marinated lamb cutlets)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":38,"c":"Meat & Game","i":"chicken, frisée, honey, lamb, lettuce, olives, paprika (pimentón), pomegranate, pork, salads"},
+    {"t":"Macarrones con tomate y chorizo (penne pasta with chorizo and tomato sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":40,"c":"Meat & Game","i":"cheese, chorizo, pasta, tomatoes"},
+    {"t":"Torreznos con mojo dulce (slow-cooked pork belly with a sweet, spicy and sour sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":41,"c":"Meat & Game","i":"pork, potatoes, tomatoes"},
+    {"t":"Chorizo al vino (chorizo in wine)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":44,"c":"Meat & Game","i":"bread, chorizo, wine"},
+    {"t":"Cachopo asturiano (Spanish cordon bleu)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":45,"c":"Meat & Game","i":"beef, cheese, ham"},
+    {"t":"Albóndigas a la trufa (meatballs in black truffle sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":48,"c":"Meat & Game","i":"beef, black truffles, chicken, meatballs, pork, spring onions, turkey"},
+    {"t":"Conejo en salmorejo (rabbit with a Canary Islands sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":50,"c":"Meat & Game","i":"chillies, paprika (pimentón), peppers, rabbit, wine"},
+    {"t":"Morcilla de Burgos con manzana (Spanish rice black pudding with caramelized apple)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":52,"c":"Meat & Game","i":"apples, black pudding, bread, honey, nuts, pine nuts"},
+    {"t":"Estofado de corzo con setas (venison and wild mushroom stew with olive mash)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":54,"c":"Meat & Game","i":"brandy, mushrooms, onions, paprika (pimentón), potatoes, stews, tomatoes, venison, wine"},
+    {"t":"Merluza a la gallega (Galician-style hake)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":58,"c":"Fish & Seafood","i":"hake, potatoes"},
+    {"t":"Pargo con calabacín, espinaca y aceitunas (red snapper with courgette, olives and spinach)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":60,"c":"Fish & Seafood","i":"courgettes, olives, paprika (pimentón), peas, red snapper, spinach"},
+    {"t":"Bacalao y gambas al azafrán con quinoa (cod, prawns and quinoa with saffron sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":62,"c":"Fish & Seafood","i":"brandy, cod, leeks, paprika (pimentón), prawns, quinoa, saffron, wine"},
+    {"t":"Atún con tomate (tuna in tomato sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":63,"c":"Fish & Seafood","i":"paprika (pimentón), peppers, tomatoes, tuna"},
+    {"t":"Carpaccio de atún (tuna carpaccio with olive, mango and caper dressing)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":64,"c":"Fish & Seafood","i":"capers, chillies, mango, olives, peppers, tuna"},
+    {"t":"Merluza a la romana (hake a la romana with mayonnaise)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":66,"c":"Fish & Seafood","i":"hake, mayonnaise"},
+    {"t":"Mejillones en vinagreta (mussels in a vegetable and tomato vinaigrette)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":68,"c":"Fish & Seafood","i":"mussels, peppers, spring onions, tomatoes, wine"},
+    {"t":"Berberechos al fino (cockles in a dry sherry sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":69,"c":"Fish & Seafood","i":"chillies, clams, cockles, ham, mussels, peppers, sherry"},
+    {"t":"Almejas a la marinera (fisherman-style clams)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":70,"c":"Fish & Seafood","i":"chillies, clams, paprika (pimentón), peppers, wine"},
+    {"t":"Mejillones a la crema (mussels in a cream sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":72,"c":"Fish & Seafood","i":"cream, mussels, spring onions"},
+    {"t":"Calamares en su tinta (squid in black ink sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":73,"c":"Fish & Seafood","i":"bread, squid, tomatoes, wine"},
+    {"t":"Sepia a la plancha con ajilimoji (grilled cuttlefish)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":74,"c":"Fish & Seafood","i":"cuttlefish"},
+    {"t":"Sepia con sobrasada o chorizo (cuttlefish with sobrasada sausage or chorizo)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":76,"c":"Fish & Seafood","i":"chorizo, cuttlefish, sobrasada, tomatoes, wine"},
+    {"t":"Vieiras gratinadas (scallop and serrano ham gratin served in a shell)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":78,"c":"Fish & Seafood","i":"anchovies, breadcrumbs, ham, scallops"},
+    {"t":"Huevos a la flamenca (baked eggs with ham in tomato sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":82,"c":"Eggs & Poultry","i":"asparagus, bread, chorizo, eggs, ham, paprika (pimentón), peppers, tomatoes"},
+    {"t":"Revuelto de setas (scrambled eggs with wild mushrooms)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":84,"c":"Eggs & Poultry","i":"chillies, eggs, mushrooms"},
+    {"t":"Tortilla francesa (French omelette)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":85,"c":"Eggs & Poultry","i":"eggs, omelettes"},
+    {"t":"Huevos con chorizo benedictinos (eggs benedict with spinach and chorizo hollandaise)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":86,"c":"Eggs & Poultry","i":"bread, chorizo, eggs, paprika (pimentón), spinach"},
+    {"t":"Alitas de pollo a la miel y limón (honey and lemon chicken wings)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":88,"c":"Eggs & Poultry","i":"chicken, honey, lemons, paprika (pimentón)"},
+    {"t":"Pollastre al ast (Spanish-style roast chicken)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":90,"c":"Eggs & Poultry","i":"chicken"},
+    {"t":"Pinchos de pollo (marinated chicken skewers)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":91,"c":"Eggs & Poultry","i":"chicken, honey, lemons, paprika (pimentón)"},
+    {"t":"Codornices con romesco (spatchcock quail with a roasted nut sauce)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":92,"c":"Eggs & Poultry","i":"almonds, garlic, hazelnuts, lemons, nuts, paprika (pimentón), peppers, quail, romesco sauce, tomatoes"},
+    {"t":"Pato con ciruelas (duck with prunes, chestnuts and Pedro Ximénez sherry)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":94,"c":"Eggs & Poultry","i":"bread, chestnuts, duck, garlic, potatoes, prunes, sherry"},
+    {"t":"Espárragos con jamón (green asparagus with Serrano ham)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":98,"c":"Vegetables","i":"asparagus, ham, sherry"},
+    {"t":"Acelgas con patatas (Swiss chard with potatoes)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":100,"c":"Vegetables","i":"chard, paprika (pimentón), potatoes"},
+    {"t":"Piquillos rellenos de setas (piquillo peppers stuffed with mushrooms)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":101,"c":"Vegetables","i":"béchamel, bread, cheese, mushrooms, peppers, wine"},
+    {"t":"Berenjenas fritas con miel (aubergines with honey)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":104,"c":"Vegetables","i":"aubergines, beer, honey"},
+    {"t":"Calabacín a la mallorquina (stuffed courgettes)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":106,"c":"Vegetables","i":"beef, breadcrumbs, courgettes, garlic, pork"},
+    {"t":"Coliflor con ajos, vinagre y alcaparras (cauliflower with garlic, vinegar and capers)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":108,"c":"Vegetables","i":"capers, cauliflower, garlic, vinegar"},
+    {"t":"Habas con chorizo (broad beans with chorizo)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":110,"c":"Vegetables","i":"bread, broad beans, chorizo, garlic"},
+    {"t":"Patatas machaconas (spiced mashed potatoes with crispy pork belly)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":112,"c":"Vegetables","i":"paprika (pimentón), pork, potatoes"},
+    {"t":"Ensalada de aguacate y calabaza asada (salad of avocado, lettuce, butternut squash and walnuts)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":116,"c":"Salads","i":"avocados, butternut squash, lettuce, nuts, salads, walnuts"},
+    {"t":"Ensalada de canónigos, pimientos y atún (lamb's lettuce, roasted red pepper and tuna salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":118,"c":"Salads","i":"eggs, lamb's lettuce, lettuce, olives, peppers, salads, tuna"},
+    {"t":"Ensalada campera (new potato, tuna and egg salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":119,"c":"Salads","i":"eggs, olives, peppers, potatoes, red onions, salads, tomatoes, tuna"},
+    {"t":"Ensalada de cogollos, calamar y piquillos (hot pan-fried squid, lettuce and piquillo pepper salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":120,"c":"Salads","i":"lettuce, olives, peppers, salads, squid"},
+    {"t":"Ensaladilla rusa (Russian potato salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":121,"c":"Salads","i":"carrots, eggs, gherkins, mayonnaise, olives, peas, potatoes, salads, tuna"},
+    {"t":"Cogollos de Tudela con vinagreta de panceta (grilled lettuce with a sweet and sour bacon vinaigrette)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":122,"c":"Salads","i":"bacon, honey, lettuce, pancetta, paprika (pimentón), red onions, salads"},
+    {"t":"Ensalada de sandía, tomates y queso (watermelon, tomato, coriander and goat's cheese salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":124,"c":"Salads","i":"cheese, goat cheese, melon, salads, tomatoes, watermelon"},
+    {"t":"Ensalada caliente de calamar, chorizo y endivias (pan-fried squid with spicy chorizo and chicory salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":126,"c":"Salads","i":"chicory, chorizo, salads, spring onions, squid, tomatoes"},
+    {"t":"Esgarraet valenciano (roasted red pepper and salt cod salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":128,"c":"Salads","i":"cod, peppers, salads, salt cod"},
+    {"t":"Ensalada de frisée y granada (frisée lettuce, pomegranate and olive salad)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":130,"c":"Salads","i":"frisée, lettuce, olives, pomegranate, pumpkin seeds, salads"},
+    {"t":"Sopa de guisantes con jamón (pea soup with Serrano ham)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":134,"c":"Soups, Pulses & Stews","i":"bread, ham, paprika (pimentón), peas, soups"},
+    {"t":"Sopa de melón (chilled melon soup)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":136,"c":"Soups, Pulses & Stews","i":"ham, melon, paprika (pimentón), soups"},
+    {"t":"Gazpacho de sandía (chilled watermelon soup)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":137,"c":"Soups, Pulses & Stews","i":"melon, peppers, soups, tomatoes, watermelon"},
+    {"t":"Bacalao con lentejas salteadas (cod and lentil stew)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":138,"c":"Soups, Pulses & Stews","i":"chillies, cod, garlic, lentils, paprika (pimentón), peppers, sherry, stews"},
+    {"t":"Carne gobernada (beef stew)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":139,"c":"Soups, Pulses & Stews","i":"beef, bread, garlic, leeks, paprika (pimentón), peppers, potatoes, stews, wine"},
+    {"t":"Cazuela de langosta (lobster and saffron pasta stew)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":140,"c":"Soups, Pulses & Stews","i":"almonds, anchovies, brandy, breadcrumbs, chillies, lobster, pasta, peppers, saffron, stews, wine"},
+    {"t":"Potaje canario (Canary Island meat and vegetable stew)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":142,"c":"Soups, Pulses & Stews","i":"beans, carrots, chickpeas, corn cobs, courgettes, green beans, greens, paprika (pimentón), pork, potatoes, runner beans, squash, stews"},
+    {"t":"Ragú de carrilleras con pasta (stewed pig cheeks with pasta)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":144,"c":"Soups, Pulses & Stews","i":"carrots, garlic, pasta, pork, stews, tomatoes, wine"},
+    {"t":"Potaje montañés (chorizo, greens and bean stew)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":146,"c":"Soups, Pulses & Stews","i":"beans, black pudding, butter beans, cabbage, chorizo, garlic, greens, ham, paprika (pimentón), pork, stews"},
+    {"t":"Fabes con almejas (clam and bean stew)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":148,"c":"Soups, Pulses & Stews","i":"beans, butter beans, clams, garlic, saffron, spring onions, stews"},
+    {"t":"Paella de marisco (seafood paella)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":152,"c":"Paella & Rice","i":"beans, brandy, garlic, green beans, langoustines, leeks, paella, paprika (pimentón), peppers, prawns, rice, runner beans, saffron, squid, tomatoes, wine"},
+    {"t":"Arroz meloso de gambas y alcachofas (creamy rice with prawns and artichokes)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":155,"c":"Paella & Rice","i":"artichokes, garlic, paprika (pimentón), prawns, rice, saffron, squid, tomatoes"},
+    {"t":"Arroz meloso de setas (soupy rice with mushrooms and cod)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":158,"c":"Paella & Rice","i":"cod, garlic, mushrooms, paella, paprika (pimentón), peppers, rice, saffron, salt cod, tomatoes"},
+    {"t":"Arroz del senyoret (lord's paella, with shellfish but no shells)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":160,"c":"Paella & Rice","i":"anchovies, brandy, garlic, leeks, paella, paprika (pimentón), prawns, rice, saffron, squid, tomatoes, wine"},
+    {"t":"Arroz al horno (baked rice with pork ribs and sausage)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":164,"c":"Paella & Rice","i":"black pudding, chickpeas, garlic, paprika (pimentón), pork, potatoes, rice, saffron, sausages, tomatoes"},
+    {"t":"Piña estofada con ron y crema de coco (poached caramelized pineapple in rum with coconut cream)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":168,"c":"Desserts & Sweet Treats","i":"coconut cream, cream, pineapple, rum"},
+    {"t":"Fresas al brandy y crema de queso (strawberries poached in brandy with a cream cheese)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":170,"c":"Desserts & Sweet Treats","i":"brandy, cheese, strawberries"},
+    {"t":"Higos con tetilla asados (baked figs with tetilla cheese)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":171,"c":"Desserts & Sweet Treats","i":"cheese, figs, sherry"},
+    {"t":"Cremoso de chocolate (chocolate ganache with olive oil and salt)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":174,"c":"Desserts & Sweet Treats","i":"chocolate, cream"},
+    {"t":"Fruta secas al jerez con crema de manchego (dried fruits stewed in sherry with a manchego cheese ganache)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":175,"c":"Desserts & Sweet Treats","i":"cheese, cream, cream cheese, dates, nuts, pistachios, prunes, sherry"},
+    {"t":"Ensaïmada mallorquina (rolled flaky pastry)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":176,"c":"Desserts & Sweet Treats","i":"cream, pastry, sobrasada"},
+    {"t":"Turrón de almendra (roasted almond nougat)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":180,"c":"Desserts & Sweet Treats","i":"almonds, honey, nuts"},
+    {"t":"Melocotones al Moscatel (peaches poached in Muscatel wine)","b":"Spanish Made Easy","a":"Omar Allibhoy","p":182,"c":"Desserts & Sweet Treats","i":"apricots, ice cream, nectarines, peaches, yoghurt"}
+  ]/*END*/;
+  const LIMIT = 200;
+  const $ = id => document.getElementById(id);
+
+  function stem(w) {
+    if (w.length < 4) return w;
+    if (w.endsWith('ies')) return w.slice(0, -3) + 'y';
+    if (/(oes|ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2);
+    return w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w;
+  }
+  function words(s) {
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘]/g, '')
+      .replace(/yogurt/g, 'yoghurt').split(/[^a-z0-9]+/).filter(Boolean).map(stem);
+  }
+  for (const r of DATA) r.w = new Set(words([r.t, r.b, r.a, r.c, r.i].join(' ')));
+  const SKIP = new Set(['and', 'with', 'the', 'a', 'of', 'in', 'or']);
+
+  // Whole words win ("pea" doesn't find peaches); otherwise match the start of a word.
+  function search(q, rows) {
+    for (const token of words(q).filter(t => !SKIP.has(t))) {
+      const exact = DATA.some(r => r.w.has(token));
+      rows = rows.filter(r => exact ? r.w.has(token) : [...r.w].some(w => w.startsWith(token)));
+    }
+    return rows;
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = text;
+    return e;
+  }
+
+  function render() {
+    const book = $('book').value;
+    const found = search($('search').value, book ? DATA.filter(r => r.b === book) : DATA);
+    $('count').textContent = !found.length ? 'No recipes match your search.'
+      : found.length + (found.length === 1 ? ' recipe' : ' recipes')
+        + (found.length > LIMIT ? ' (first ' + LIMIT + ' shown, search to narrow)' : '');
+    $('list').replaceChildren(...found.slice(0, LIMIT).map(r => {
+      const li = document.createElement('li');
+      const info = el('div', 'info', '');
+      info.append(el('div', 'title', r.t), el('div', 'meta', r.b + ' · ' + r.a));
+      if (r.f) {
+        const a = el('a', 'link', 'Open in Recipe Box');
+        a.href = encodeURIComponent(r.f);
+        info.append(a);
+      }
+      li.append(info, el('div', 'page', 'p. ' + r.p));
+      return li;
+    }));
+  }
+
+  const books = [...new Set(DATA.map(r => r.b))].sort((a, b) => a.localeCompare(b));
+  $('subtitle').textContent = DATA.length + ' recipes in ' + books.length + ' printed cookbooks';
+  $('book').append(new Option('All books', ''), ...books.map(b => new Option(b, b)));
+  $('search').addEventListener('input', render);
+  $('book').addEventListener('change', render);
+  render();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
