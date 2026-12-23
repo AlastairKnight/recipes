@@ -6423,17 +6423,17 @@
     {"t":"Smoked duck","b":"Benares","a":"Atul Kochhar","p":75,"c":"Savoury","i":"chickpeas, duck"},
     {"t":"Duck breasts with bean stew","b":"Benares","a":"Atul Kochhar","p":76,"c":"Savoury","i":"beans, duck"},
     {"t":"Duck chettinad","b":"Benares","a":"Atul Kochhar","p":78,"c":"Savoury","i":"duck, curries"},
-    {"t":"Duck terrine","b":"Benares","a":"Atul Kochhar","p":81,"c":"Savoury","i":"duck, terrines"},
-    {"t":"Duck two ways","b":"Benares","a":"Atul Kochhar","p":82,"c":"Savoury","i":"duck"},
-    {"t":"Basil chicken tikka with tomatoes","b":"Benares","a":"Atul Kochhar","p":86,"c":"Savoury","i":"chicken, tomatoes"},
+    {"t":"Duck terrine","b":"Benares","a":"Atul Kochhar","p":81,"c":"Savoury","i":"duck, terrines","f":"Atul Kochhar - Duck terrine (Thandi jal murgha).html"},
+    {"t":"Duck two ways","b":"Benares","a":"Atul Kochhar","p":82,"c":"Savoury","i":"duck","f":"Atul Kochhar - Duck two ways (Duck do roopiya).html"},
+    {"t":"Basil chicken tikka with tomatoes","b":"Benares","a":"Atul Kochhar","p":86,"c":"Savoury","i":"chicken, tomatoes","f":"Atul Kochhar - Basil chicken tikka with tomatoes (Tulsi ka tikka aur timater).html"},
     {"t":"Benares tandoori chicken","b":"Benares","a":"Atul Kochhar","p":89,"c":"Savoury","i":"chicken"},
-    {"t":"Butter chicken","b":"Benares","a":"Atul Kochhar","p":90,"c":"Savoury","i":"chicken"},
+    {"t":"Butter chicken","b":"Benares","a":"Atul Kochhar","p":90,"c":"Savoury","i":"chicken","f":"Atul Kochhar - Butter chicken (Murg makhani).html"},
     {"t":"South Indian chicken roulades","b":"Benares","a":"Atul Kochhar","p":92,"c":"Savoury","i":"asparagus, beans, broad beans, chicken"},
-    {"t":"Chicken korma","b":"Benares","a":"Atul Kochhar","p":96,"c":"Savoury","i":"chicken, curries"},
-    {"t":"Chicken tikka masala pie with wild berry compôte","b":"Benares","a":"Atul Kochhar","p":99,"c":"Savoury","i":"berries, chicken, pies"},
-    {"t":"Chicken and ginger","b":"Benares","a":"Atul Kochhar","p":102,"c":"Savoury","i":"chicken, ginger"},
-    {"t":"Chilli chicken","b":"Benares","a":"Atul Kochhar","p":104,"c":"Savoury","i":"chicken, chillies"},
-    {"t":"Goan chicken curry","b":"Benares","a":"Atul Kochhar","p":107,"c":"Savoury","i":"chicken, curries"},
+    {"t":"Chicken korma","b":"Benares","a":"Atul Kochhar","p":96,"c":"Savoury","i":"chicken, curries","f":"Atul Kochhar - Chicken korma (Murg malai korma).html"},
+    {"t":"Chicken tikka masala pie with wild berry compôte","b":"Benares","a":"Atul Kochhar","p":99,"c":"Savoury","i":"berries, chicken, pies","f":"Atul Kochhar - Chicken tikka masala pie with wild berry compote (Khasta murg).html"},
+    {"t":"Chicken and ginger","b":"Benares","a":"Atul Kochhar","p":102,"c":"Savoury","i":"chicken, ginger","f":"Atul Kochhar - Chicken and ginger (Murg adraki).html"},
+    {"t":"Chilli chicken","b":"Benares","a":"Atul Kochhar","p":104,"c":"Savoury","i":"chicken, chillies","f":"Atul Kochhar - Chilli chicken (Mirchi murg).html"},
+    {"t":"Goan chicken curry","b":"Benares","a":"Atul Kochhar","p":107,"c":"Savoury","i":"chicken, curries","f":"Atul Kochhar - Goan chicken curry (Xacuti de galinha).html"},
     {"t":"Goan-style roast poussins with lentil salad","b":"Benares","a":"Atul Kochhar","p":108,"c":"Savoury","i":"chicken, poussins, chickpeas, lentils, salads"},
     {"t":"Guinea fowl biryani and kebabs","b":"Benares","a":"Atul Kochhar","p":111,"c":"Savoury","i":"rice, biryani, guinea fowl, kebabs, birds and game"},
     {"t":"Roasted guinea fowl","b":"Benares","a":"Atul Kochhar","p":114,"c":"Savoury","i":"guinea fowl, birds and game"},
@@ -8767,16 +8767,29 @@
     return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘]/g, '')
       .replace(/yogurt/g, 'yoghurt').split(/[^a-z0-9]+/).filter(Boolean).map(stem);
   }
-  for (const r of DATA) r.w = new Set(words([r.t, r.b, r.a, r.c, r.i].join(' ')));
+  for (const r of DATA) { r.w = new Set(words([r.t, r.b, r.a, r.c, r.i].join(' '))); r.tw = words(r.t); }
   const SKIP = new Set(['and', 'with', 'the', 'a', 'of', 'in', 'or']);
 
-  // Whole words win ("pea" doesn't find peaches); otherwise match the start of a word.
+  // Every word typed must match the start of a word in the recipe, so a half-typed word still finds it
+  // ("butter chick"). Whole-word matches rank above part-words ("pea" lists peas before peaches),
+  // matches in the title rank above matches only in the book, chapter or index terms, and shorter titles
+  // come first among equals.
   function search(q, rows) {
-    for (const token of words(q).filter(t => !SKIP.has(t))) {
-      const exact = DATA.some(r => r.w.has(token));
-      rows = rows.filter(r => exact ? r.w.has(token) : [...r.w].some(w => w.startsWith(token)));
+    const tokens = words(q).filter(t => !SKIP.has(t));
+    if (!tokens.length) return rows;
+    const scored = [];
+    for (const r of rows) {
+      let score = 0, ok = true;
+      for (const t of tokens) {
+        const inTitle = r.tw.includes(t), titleStart = r.tw.some(w => w.startsWith(t));
+        if (inTitle) score += 4;
+        else if (titleStart) score += 3;
+        else if (r.w.has(t)) score += 2;
+        else if (![...r.w].some(w => w.startsWith(t))) { ok = false; break; }
+      }
+      if (ok) scored.push([score, scored.length, r]);
     }
-    return rows;
+    return scored.sort((a, b) => b[0] - a[0] || a[2].tw.length - b[2].tw.length || a[1] - b[1]).map(s => s[2]);
   }
 
   function el(tag, cls, text) {
