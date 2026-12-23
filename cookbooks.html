@@ -8795,7 +8795,18 @@
     return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘]/g, '')
       .replace(/yogurt/g, 'yoghurt').split(/[^a-z0-9]+/).filter(Boolean).map(stem);
   }
-  for (const r of DATA) { r.w = new Set(words([r.t, r.b, r.a, r.c, r.i].join(' '))); r.tw = words(r.t); }
+  // Words that mean the same thing (after stem). A recipe is indexed under both its own word and
+  // the shared one, so "eggplant" finds aubergines, and typing the start of either word still works.
+  const SYN = {
+    eggplant: 'aubergine', zucchini: 'courgette', zucchine: 'courgette', shrimp: 'prawn', scampi: 'langoustine',
+    cilantro: 'coriander', arugula: 'rocket', rucola: 'rocket', garbanzo: 'chickpea', capsicum: 'pepper',
+    beet: 'beetroot', chili: 'chilli', chile: 'chilli', chily: 'chilli', chilly: 'chilli', cookie: 'biscuit',
+    cooky: 'biscuit', cep: 'porcini', calamari: 'squid', romaine: 'cos', cornstarch: 'cornflour',
+    licorice: 'liquorice', rutabaga: 'swede', fava: 'broad'
+  };
+  const canon = w => SYN[w] || w;
+  const withSyn = ws => ws.flatMap(w => SYN[w] ? [w, SYN[w]] : [w]);
+  for (const r of DATA) { r.w = new Set(withSyn(words([r.t, r.b, r.a, r.c, r.i].join(' ')))); r.tw = withSyn(words(r.t)); }
   const SKIP = new Set(['and', 'with', 'the', 'a', 'of', 'in', 'or']);
 
   // Every word typed must match the start of a word in the recipe, so a half-typed word still finds it
@@ -8803,7 +8814,7 @@
   // matches in the title rank above matches only in the book, chapter or index terms, and shorter titles
   // come first among equals.
   function search(q, rows) {
-    const tokens = words(q).filter(t => !SKIP.has(t));
+    const tokens = words(q).filter(t => !SKIP.has(t)).map(canon);
     if (!tokens.length) return rows;
     const scored = [];
     for (const r of rows) {
