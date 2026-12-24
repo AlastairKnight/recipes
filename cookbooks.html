@@ -51,8 +51,10 @@
   header { padding-top: 24px; }
   main { padding-bottom: 60px; }
   a { color: var(--accent); }
-  .back { display: inline-block; padding: 6px 0; font-size: 14px; text-decoration: none; }
-  h1 { font-size: 28px; margin: 10px 0 4px; letter-spacing: -0.02em; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--border); margin: 0 0 14px; }
+  .tabs a { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--muted); text-decoration: none; padding: 0 0 10px; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a:hover { color: var(--text); }
+  .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
   .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 20px; }
   .controls { display: flex; gap: 10px; flex-wrap: wrap; }
   #search, #book {
@@ -80,8 +82,7 @@
 </head>
 <body>
 <header>
-  <a class="back" href="./">← Recipe Box</a>
-  <h1>Cookbook Index</h1>
+  <nav class="tabs" aria-label="Sections"><a href="./">Recipe Box</a><a href="cookbooks.html" aria-current="page">Cookbook Index</a></nav>
   <p class="subtitle" id="subtitle"></p>
   <div class="controls">
     <input type="search" id="search" placeholder="Recipe or ingredients, e.g. lamb yoghurt" aria-label="Search cookbooks" autocomplete="off">

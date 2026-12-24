@@ -49,7 +49,7 @@
   }
 
   header {
-    padding: 40px 20px 20px;
+    padding: 24px 20px 20px;
     max-width: 1200px;
     margin: 0 auto;
   }
@@ -64,7 +64,10 @@
     margin: 0 0 20px;
   }
 
-  .cookbooks-link { display: inline-block; color: var(--accent); font-size: 14px; margin: 0 0 16px; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--border); margin: 0 0 14px; }
+  .tabs a { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--muted); text-decoration: none; padding: 0 0 10px; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tabs a:hover { color: var(--text); }
+  .tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
 
   .controls {
     display: flex;
@@ -236,9 +239,8 @@
 <body>
 
 <header>
-  <h1>Recipe Box</h1>
+  <nav class="tabs" aria-label="Sections"><a href="./" aria-current="page">Recipe Box</a><a href="cookbooks.html">Cookbook Index</a></nav>
   <p class="subtitle" id="subtitle">Loading recipes…</p>
-  <a class="cookbooks-link" href="cookbooks.html">Search my printed cookbooks →</a>
   <div class="controls">
     <input type="text" id="search" placeholder="Search recipes…" autocomplete="off">
     <div class="fav-toggle" id="favToggle">
