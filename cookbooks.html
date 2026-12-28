@@ -75,14 +75,16 @@
   li { display: flex; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
   .info { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .title { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
-  .meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
-  .extra { display: none; }
-  /* Phones: one line with chapter and ingredients after the book, swiped sideways */
-  @media (max-width: 640px) {
-    .meta { white-space: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-right: 24px;
-      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
-    .meta::-webkit-scrollbar { display: none; }
-    .extra { display: inline; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 3px;
+    /* One line: book, author, chapter, ingredients; swipe or scroll sideways for the rest */
+    white-space: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  .meta::-webkit-scrollbar { display: none; }
+  /* Mouse users can't swipe: show a thin scrollbar when the line overflows */
+  @media (hover: hover) and (pointer: fine) {
+    .meta { scrollbar-width: thin; scrollbar-color: var(--border) transparent; padding-bottom: 2px; }
+    .meta::-webkit-scrollbar { display: block; height: 4px; }
+    .meta::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
   }
   .page { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .link { font-size: 13px; display: inline-block; margin-top: 4px; }
